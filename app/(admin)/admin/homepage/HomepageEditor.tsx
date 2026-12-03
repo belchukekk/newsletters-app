@@ -8,6 +8,7 @@ import type { Newsletter } from "@/lib/domains/newsletters";
 import type { NewsletterPatch } from "@/app/(admin)/admin/(shell)/newsletters/NewsletterCatalogFields";
 import { buildPuckConfig } from "@/lib/puck/config";
 import { saveHomepageContentAction } from "./actions";
+import { PreviewAsMeButton } from "../PreviewAsMeButton";
 
 export function HomepageEditor({
   initialNewsletters,
@@ -53,6 +54,9 @@ export function HomepageEditor({
         </Link>
         {status === "saved" && <span className="badge badge--positive">Gemt</span>}
         {status === "error" && <span className="notice notice--error">{error}</span>}
+        <div className="homepage-editor__topbar-end">
+          <PreviewAsMeButton className="button button--secondary" />
+        </div>
       </div>
       <Puck
         config={config}

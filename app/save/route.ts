@@ -12,19 +12,26 @@ const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 // transactional template, not a fetched Mailchimp campaign — see
 // lib/integrations/mandrill.ts). A send failure doesn't fail the request:
 // the BBL event is the durable record of the subscribe attempt either way.
+//
+// The inline signup form on the frontpage (InlineSubscribeForm) posts here
+// with Accept: application/json and gets { ok } back instead of a redirect.
 export async function POST(request: NextRequest) {
+  const wantsJson = request.headers.get("accept")?.includes("application/json") ?? false;
+  const done = (ok: boolean) =>
+    wantsJson ? NextResponse.json({ ok }) : NextResponse.redirect(new URL("/", request.url), 303);
+
   const formData = await request.formData();
   const email = String(formData.get("email") ?? "").trim();
   const newsletterId = String(formData.get("newsletter_id") ?? "");
 
   if (!EMAIL_REGEX.test(email) || !newsletterId) {
-    return NextResponse.redirect(new URL("/", request.url));
+    return done(false);
   }
 
   const newsletters = await getPublishedNewsletters();
   const newsletter = newsletters.find((n) => n.id === newsletterId);
   if (!newsletter) {
-    return NextResponse.redirect(new URL("/", request.url));
+    return done(false);
   }
 
   const permissionResult = await handlePermission({
@@ -49,5 +56,5 @@ export async function POST(request: NextRequest) {
     }
   }
 
-  return NextResponse.redirect(new URL("/", request.url));
+  return done(permissionResult.ok);
 }

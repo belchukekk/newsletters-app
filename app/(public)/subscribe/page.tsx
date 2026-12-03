@@ -25,12 +25,18 @@ export default async function SubscribePage(props: PageProps<"/subscribe">) {
     ids.length > 0 ? newsletters.filter((n) => ids.includes(n.id)) : newsletters;
 
   const session = await getSession();
+  // Name the newsletter(s) when the link targets specific ones — a bare
+  // "Tilmeld nyhedsbrev" left people unsure what they were signing up for.
+  const heading =
+    ids.length > 0 && visibleNewsletters.length > 0
+      ? `Tilmeld ${visibleNewsletters.map((n) => n.title).join(", ")}`
+      : "Tilmeld nyhedsbrev";
 
   if (session) {
     const subscribedIds = await getUserSubscriptions(session.email);
     return (
       <main className="page page--narrow">
-        <h1>Tilmeld nyhedsbrev</h1>
+        <h1>{heading}</h1>
         <SubscriptionToggleList
           newsletters={visibleNewsletters}
           subscribedIds={subscribedIds}
@@ -45,7 +51,7 @@ export default async function SubscribePage(props: PageProps<"/subscribe">) {
 
   return (
     <main className="page page--narrow">
-      <h1>Tilmeld nyhedsbrev</h1>
+      <h1>{heading}</h1>
       <form action="/save" method="post" id="form__subscribe">
         {visibleNewsletters.map((newsletter) => (
           <div className="form-field--checkbox" key={newsletter.id}>

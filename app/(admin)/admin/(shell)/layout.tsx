@@ -1,5 +1,6 @@
 import { auth, signOut } from "@/lib/server/auth-admin";
 import { AdminNav } from "./AdminNav";
+import { PreviewAsMeButton } from "../PreviewAsMeButton";
 
 // Sidebar shell for every /admin page except /admin/homepage (the Puck
 // editor, which needs full-viewport space and lives outside this group).
@@ -15,6 +16,7 @@ export default async function AdminShellLayout({ children }: LayoutProps<"/admin
         <AdminNav />
         <div className="admin-sidebar__account">
           <span className="admin-sidebar__email">{session?.user?.email}</span>
+          <PreviewAsMeButton className="admin-sidebar__signout" />
           <form
             action={async () => {
               "use server";

@@ -468,7 +468,7 @@ legend {
   overflow: hidden;
 }
 @media (min-width: 640px) {
-  .promo-feature {
+  .promo-feature--split {
     grid-template-columns: 1fr 1fr;
   }
 }
@@ -521,14 +521,84 @@ legend {
   margin-bottom: var(--su-l);
 }
 .promo-feature__media {
-  min-height: 260px;
+  position: relative;
+  overflow: hidden;
 }
 .promo-feature__image {
   display: block;
   width: 100%;
+  height: auto;
+  background-color: var(--color-tertiary);
+}
+/* Fixed crop (admin-picked "Billedformat"): the media box carries an inline
+   aspect-ratio, the image just covers it. */
+.promo-feature--aspect-fixed .promo-feature__image {
   height: 100%;
   object-fit: cover;
-  background-color: var(--color-tertiary);
+}
+.promo-feature--split.promo-feature--aspect-fixed .promo-feature__media {
+  align-self: center;
+}
+/* Side by side + "Automatisk": the text decides the height and the image
+   fills it, so a square/tall image no longer makes the whole box huge. On
+   narrow screens (one column) it falls back to a 16:9 crop. */
+.promo-feature--split.promo-feature--aspect-auto .promo-feature__media {
+  aspect-ratio: 16 / 9;
+}
+.promo-feature--split.promo-feature--aspect-auto .promo-feature__image {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  object-fit: cover;
+}
+@media (min-width: 640px) {
+  .promo-feature--split.promo-feature--aspect-auto .promo-feature__media {
+    aspect-ratio: auto;
+    min-height: 260px;
+  }
+}
+
+/* Light text on dark backgrounds ("Tekstfarve: Lys"). */
+.promo-feature--light .promo-feature__text,
+.promo-feature--light .promo-feature__tagline,
+.promo-feature--light .promo-feature__title,
+.promo-feature--light .newsletter-card__link,
+.promo-feature--light .newsletter-toggle__status,
+.promo-feature--light .inline-subscribe__consent,
+.promo-feature--light .inline-subscribe__done {
+  color: #fff;
+}
+.promo-feature--light .promo-feature__eyebrow {
+  color: rgba(255, 255, 255, 0.8);
+}
+
+/* Inline signup that unfolds in place of the "Tilmeld" link
+   (InlineSubscribeForm). */
+.inline-subscribe {
+  width: 100%;
+  max-width: 420px;
+  margin-top: auto;
+}
+.inline-subscribe__row {
+  display: flex;
+  gap: var(--su-xs);
+  margin-bottom: var(--su-s);
+}
+.inline-subscribe__email {
+  flex: 1;
+  min-width: 0;
+}
+.inline-subscribe__row .button {
+  flex-shrink: 0;
+}
+.inline-subscribe__consent {
+  font-size: 0.8125rem;
+  margin-bottom: 0;
+}
+.inline-subscribe__done {
+  font-size: 0.9375rem;
+  font-weight: 700;
+  margin-top: auto;
 }
 
 .newsletter-toggle {
@@ -759,6 +829,9 @@ legend {
   font-size: 0.8125rem;
   cursor: pointer;
   width: 100%;
+}
+.admin-sidebar__account form + form {
+  margin-top: var(--su-xs);
 }
 .admin-sidebar__signout:hover {
   border-color: var(--color-text-tertiary);
@@ -1504,6 +1577,9 @@ h2.hero__heading {
   border-bottom: 1px solid var(--color-cloudy);
   background-color: var(--color-white);
   flex-shrink: 0;
+}
+.homepage-editor__topbar-end {
+  margin-left: auto;
 }
 
 .homepage-editor__back {

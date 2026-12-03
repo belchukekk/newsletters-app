@@ -15,7 +15,39 @@ export type PromotionEntryBase = {
   // default (not just its copy/newsletter).
   backgroundColor?: string;
   fullWidth?: boolean;
+  // "split" (default) = text and image side by side; "imageAbove"/"imageBelow"
+  // = one column, the image spanning the full width over/under the text —
+  // made for long, banner-shaped images.
+  layout?: PromotionLayout;
+  textColor?: PromotionTextColor;
+  // Crop for the image. "auto" (default): side by side, the image fills the
+  // text column's height (so a square image no longer blows up the box); in
+  // one column, the image keeps its own proportions.
+  imageAspect?: PromotionImageAspect;
 };
+
+export type PromotionLayout = "split" | "imageAbove" | "imageBelow";
+export type PromotionTextColor = "dark" | "light";
+export type PromotionImageAspect = "auto" | "21/9" | "16/9" | "4/3" | "1/1";
+
+const LAYOUT_OPTIONS: { value: PromotionLayout; label: string }[] = [
+  { value: "split", label: "To kolonner (tekst og billede side om side)" },
+  { value: "imageAbove", label: "Én kolonne — billede over teksten" },
+  { value: "imageBelow", label: "Én kolonne — billede under teksten" },
+];
+
+const TEXT_COLOR_OPTIONS: { value: PromotionTextColor; label: string }[] = [
+  { value: "dark", label: "Mørk (sort)" },
+  { value: "light", label: "Lys (hvid)" },
+];
+
+const IMAGE_ASPECT_OPTIONS: { value: PromotionImageAspect; label: string }[] = [
+  { value: "auto", label: "Automatisk" },
+  { value: "21/9", label: "Bredt banner (21:9)" },
+  { value: "16/9", label: "Bredformat (16:9)" },
+  { value: "4/3", label: "Liggende (4:3)" },
+  { value: "1/1", label: "Kvadratisk (1:1)" },
+];
 
 export type PromotionEntry = PromotionEntryBase & {
   // Shown instead of newsletterId when the viewer is already subscribed to
@@ -241,6 +273,64 @@ function PromotionEntryFields({
         onFile={handleUploadImage}
       />
       {uploadError && <p className="notice notice--error">{uploadError}</p>}
+
+      <div className="form-field">
+        <label className="form-field__label" htmlFor={`${uploadKeyPrefix}-layout`}>
+          Layout
+        </label>
+        <select
+          id={`${uploadKeyPrefix}-layout`}
+          className="form-field__select"
+          value={value.layout ?? "split"}
+          onChange={(event) => onChange({ ...value, layout: event.target.value as PromotionLayout })}
+        >
+          {LAYOUT_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div className="form-field">
+        <label className="form-field__label" htmlFor={`${uploadKeyPrefix}-aspect`}>
+          Billedformat
+        </label>
+        <select
+          id={`${uploadKeyPrefix}-aspect`}
+          className="form-field__select"
+          value={value.imageAspect ?? "auto"}
+          onChange={(event) => onChange({ ...value, imageAspect: event.target.value as PromotionImageAspect })}
+        >
+          {IMAGE_ASPECT_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+        <p className="form-field__help">
+          Billedet beskæres til formatet. &quot;Automatisk&quot; følger tekstens højde ved to kolonner og billedets
+          egne proportioner ved én kolonne.
+        </p>
+      </div>
+
+      <div className="form-field">
+        <label className="form-field__label" htmlFor={`${uploadKeyPrefix}-text-color`}>
+          Tekstfarve
+        </label>
+        <select
+          id={`${uploadKeyPrefix}-text-color`}
+          className="form-field__select"
+          value={value.textColor ?? "dark"}
+          onChange={(event) => onChange({ ...value, textColor: event.target.value as PromotionTextColor })}
+        >
+          {TEXT_COLOR_OPTIONS.map((option) => (
+            <option key={option.value} value={option.value}>
+              {option.label}
+            </option>
+          ))}
+        </select>
+      </div>
 
       <div className="form-field">
         <label className="form-field__label">Baggrundsfarve</label>

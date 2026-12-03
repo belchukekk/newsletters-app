@@ -1,6 +1,7 @@
 import type { ComponentConfig } from "@puckeditor/core";
 import type { Newsletter as NewsletterRecord } from "@/lib/domains/newsletters";
 import { NewsletterSubscribeToggle } from "@/app/(public)/_components/NewsletterSubscribeToggle";
+import { InlineSubscribeForm } from "@/app/(public)/_components/InlineSubscribeForm";
 import {
   PromotionField,
   DEFAULT_PROMOTION_BACKGROUND,
@@ -156,9 +157,11 @@ export function buildPromotionComponent({
           initialSubscribed={!!__subscribed}
         />
       ) : (
-        <a className="newsletter-card__link" href={`/subscribe?id=${__resolved.newsletter.id}`}>
-          Tilmeld
-        </a>
+        <InlineSubscribeForm
+          newsletterId={__resolved.newsletter.id}
+          newsletterTitle={__resolved.newsletter.title}
+          permissionText={__resolved.newsletter.permission}
+        />
       );
 
       return (
@@ -174,7 +177,8 @@ export function buildPromotionComponent({
   };
 }
 
-// The large, two-column feature layout — an original, simplified take on a
+// The large feature layout (two columns by default, or one column with the
+// image over/under the text — see PromotionEntryBase.layout) — an original, simplified take on a
 // marketing reference (eyebrow/title/tagline/CTA on one side, an image on
 // the other), not a pixel clone of any specific illustration.
 // backgroundColor/fullWidth live on the entry itself (see PromotionField) —
@@ -197,19 +201,35 @@ function PromotionCard({
 }) {
   const backgroundColor = entry.backgroundColor ?? DEFAULT_PROMOTION_BACKGROUND;
   const fullWidth = !!entry.fullWidth;
+  const layout = entry.layout ?? "split";
+  const aspect = entry.imageAspect ?? "auto";
+
+  const className = [
+    "promo-feature",
+    `promo-feature--${layout === "split" ? "split" : "stacked"}`,
+    entry.textColor === "light" && "promo-feature--light",
+    aspect === "auto" ? "promo-feature--aspect-auto" : "promo-feature--aspect-fixed",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
+  const media = (
+    <div className="promo-feature__media" style={aspect === "auto" ? undefined : { aspectRatio: aspect }}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- thumbnail/promo image hosts vary (local default, S3 newsletter thumbnail, or S3 promo override), not worth a remotePatterns config */}
+      <img className="promo-feature__image" src={imageUrl} alt="" />
+    </div>
+  );
 
   const card = (
-    <div className="promo-feature">
-      <div className="promo-feature__text" style={{ backgroundColor }}>
+    <div className={className} style={{ backgroundColor }}>
+      {layout === "imageAbove" && media}
+      <div className="promo-feature__text">
         <p className="promo-feature__eyebrow">Nyhedsbrev</p>
         <h3 className="promo-feature__title">{title}</h3>
         <p className="promo-feature__tagline">{description}</p>
         <div className="promo-feature__cta">{cta}</div>
       </div>
-      <div className="promo-feature__media">
-        {/* eslint-disable-next-line @next/next/no-img-element -- thumbnail/promo image hosts vary (local default, S3 newsletter thumbnail, or S3 promo override), not worth a remotePatterns config */}
-        <img className="promo-feature__image" src={imageUrl} alt="" />
-      </div>
+      {layout !== "imageAbove" && media}
     </div>
   );
 

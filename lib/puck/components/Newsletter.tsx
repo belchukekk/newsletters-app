@@ -1,6 +1,7 @@
 import type { ComponentConfig } from "@puckeditor/core";
 import type { Newsletter as NewsletterRecord } from "@/lib/domains/newsletters";
 import { NewsletterSubscribeToggle } from "@/app/(public)/_components/NewsletterSubscribeToggle";
+import { InlineSubscribeForm } from "@/app/(public)/_components/InlineSubscribeForm";
 import { NewsletterEntryField, type NewsletterEntryValue } from "@/lib/puck/fields/NewsletterEntryField";
 
 export type HomepageMetadata = {
@@ -157,10 +158,12 @@ export function buildNewsletterComponent({
                 initialSubscribed={!!__subscribed}
               />
             ) : (
-              <a className="newsletter-card__link" href={`/subscribe?id=${__resolved.newsletter.id}`}>
-                Tilmeld
-              </a>
-            )}
+        <InlineSubscribeForm
+          newsletterId={__resolved.newsletter.id}
+          newsletterTitle={__resolved.newsletter.title}
+          permissionText={__resolved.newsletter.permission}
+        />
+      )}
           </div>
         </div>
       );

@@ -66,7 +66,7 @@ export default async function HomePage(props: PageProps<"/">) {
     <main className="page">
       {session?.email && (
         <p className="page-intro">
-          Du er logget ind som <strong>{session.email}</strong>.
+          Du er logget ind som <strong>{session.email}</strong>. <a href="/logout">Log ud</a>
         </p>
       )}
       <Render config={config} data={resolved} />
